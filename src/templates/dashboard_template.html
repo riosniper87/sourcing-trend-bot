@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__CATEGORY__ 트렌드 분석 대시보드</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<style>
+:root{
+  --bg-page:#f4f5f7;
+  --bg-card:#ffffff;
+  --bg-header:#1f2a44;
+  --text-primary:#1f2937;
+  --text-secondary:#6b7280;
+  --text-on-dark:#f4f5f7;
+  --accent:#2563eb;
+  --accent-2:#0ea5a3;
+  --accent-3:#d97706;
+  --positive:#16a34a;
+  --negative:#dc2626;
+  --radius:14px;
+  --gap:18px;
+  --border:#e5e7eb;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--bg-page);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--text-primary);
+}
+.dashboard-container{max-width:1320px;margin:0 auto;padding:20px;}
+
+.dashboard-header{
+  background:linear-gradient(135deg,var(--bg-header),#33406b);
+  color:var(--text-on-dark);
+  padding:26px 28px;
+  border-radius:var(--radius);
+  margin-bottom:var(--gap);
+}
+.dashboard-header .top-row{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;}
+.dashboard-header h1{font-size:22px;font-weight:700;margin:0 0 6px 0;}
+.dashboard-header p{margin:0;font-size:13px;color:rgba(244,245,247,0.75);}
+.badge-sample{
+  display:inline-block;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.25);
+  padding:4px 10px;border-radius:20px;font-size:12px;color:#fff;white-space:nowrap;
+}
+
+.section-title{
+  display:flex;align-items:center;gap:10px;margin:28px 0 14px 0;
+}
+.section-title .num{
+  width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;
+}
+.section-title h2{font-size:17px;margin:0;}
+.section-sub{font-size:13px;color:var(--text-secondary);margin:-8px 0 16px 36px;}
+
+/* ---- Section 0: 트렌드 발견 카드 ---- */
+.discovery-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:var(--gap);margin-bottom:var(--gap);
+}
+.discovery-card{
+  background:var(--bg-card);border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,0.06);
+  border-top:4px solid var(--accent);display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .15s;
+}
+.discovery-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,0.08);}
+.discovery-card.active{border-top-color:var(--accent-3);}
+.discovery-card h3{margin:0;font-size:15px;}
+.discovery-card .growth{font-size:22px;font-weight:800;color:var(--positive);}
+.discovery-card .growth-label{font-size:11px;color:var(--text-secondary);margin-top:-8px;}
+.discovery-card .why{font-size:12.5px;color:var(--text-secondary);line-height:1.55;}
+.discovery-card .why b{color:var(--text-primary);}
+.source-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.source-tag{
+  font-size:11px;padding:3px 8px;border-radius:12px;background:#eef2ff;color:#3730a3;font-weight:600;
+}
+.source-tag.yt{background:#fee2e2;color:#991b1b;}
+
+/* ---- 품목 탭 ---- */
+.item-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.item-tab{
+  padding:9px 16px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);
+  font-size:13px;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .15s;
+}
+.item-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.item-tab:hover:not(.active){background:#f0f3ff;}
+
+.item-panel{display:none;}
+.item-panel.active{display:block;}
+
+.item-overview{
+  background:var(--bg-card);border-radius:var(--radius);padding:20px 22px;margin-bottom:var(--gap);
+  box-shadow:0 1px 3px rgba(0,0,0,0.06);display:flex;gap:24px;flex-wrap:wrap;align-items:center;
+}
+.item-overview .chart-mini{flex:1 1 320px;min-width:280px;}
+.item-overview .chart-mini canvas{max-height:150px;}
+.item-overview .meta{flex:1 1 260px;}
+.item-overview .meta h3{margin:0 0 6px 0;font-size:16px;}
+.item-overview .meta p{margin:0;font-size:13px;color:var(--text-secondary);line-height:1.6;}
+.kw-cloud{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.kw-chip{font-size:11.5px;background:#f1f5f9;color:#334155;padding:4px 9px;border-radius:8px;}
+
+/* ---- 제품 카드 ---- */
+.product-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:var(--gap);
+}
+.product-card{
+  background:var(--bg-card);border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,0.06);
+  display:flex;flex-direction:column;gap:12px;border:2px solid transparent;
+}
+.product-card.hot{border-color:var(--accent-3);box-shadow:0 4px 14px rgba(217,119,6,0.15);}
+.product-card .badge-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.product-card .rank-badge{
+  display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#fff;
+  background:var(--accent-2);padding:3px 9px;border-radius:20px;width:fit-content;
+}
+.product-card .rank-badge.r2{background:#64748b;}
+.product-card .rank-badge.r3{background:#b45309;}
+.product-card .hot-badge{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#fff;
+  background:var(--accent-3);padding:3px 9px;border-radius:20px;width:fit-content;
+}
+.product-card h4{margin:0;font-size:15.5px;}
+.product-card h4 a{color:inherit;text-decoration:none;}
+.product-card h4 a:hover{text-decoration:underline;color:var(--accent);}
+.product-head{display:flex;align-items:center;gap:10px;}
+.product-img{width:52px;height:52px;object-fit:cover;border-radius:8px;background:var(--bg-subtle,#f1f5f9);flex-shrink:0;}
+.product-card .price-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.product-card .price{font-size:13px;color:var(--accent);font-weight:700;}
+.product-card .trend-pct{font-size:12px;color:var(--text-secondary);}
+.product-card .not-analyzed{font-size:12px;color:var(--text-secondary);font-style:italic;}
+.pc-canvas-wrap canvas{max-height:120px;}
+.pros-cons{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px;}
+.pros-cons .pc-col b{font-size:12px;display:block;margin-bottom:6px;}
+.pros-cons .pc-col.pros b{color:var(--positive);}
+.pros-cons .pc-col.cons b{color:var(--negative);}
+.pros-cons ul{margin:0;padding-left:16px;line-height:1.6;color:var(--text-secondary);}
+.review-source{font-size:11px;color:#9ca3af;border-top:1px dashed var(--border);padding-top:8px;}
+.product-kw{display:flex;flex-wrap:wrap;gap:5px;}
+.product-kw span{
+  font-size:10.5px;background:#eef2ff;color:#3730a3;padding:3px 7px;border-radius:7px;font-weight:600;
+}
+
+.dashboard-footer{
+  text-align:center;font-size:12px;color:var(--text-secondary);padding:24px 0 8px 0;
+}
+
+@media (max-width:768px){
+  .item-overview{flex-direction:column;align-items:stretch;}
+  .pros-cons{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="dashboard-container">
+
+  <header class="dashboard-header">
+    <div class="top-row">
+      <div>
+        <h1>🛁 __CATEGORY__ 트렌드 분석 · 제품 추천 대시보드</h1>
+        <p>네이버 데이터랩(쇼핑 카테고리 스코핑) / 유튜브 데이터 API 기반 세부 품목 발굴 → 품목별 추천 제품 비교</p>
+      </div>
+      <span class="badge-sample">분석일: __GENERATED_DATE__</span>
+    </div>
+  </header>
+
+  <!-- ===================== Section 0 ===================== -->
+  <div class="section-title"><div class="num">0</div><h2>트렌드 분석으로 찾은 세부 품목</h2></div>
+  <div class="section-sub">'__CATEGORY__' 대주제 아래, 네이버 검색량 증가율과 유튜브 언급 추세를 기준으로 선정된 품목입니다. 카드를 클릭하면 아래 섹션1에서 해당 품목이 열립니다.</div>
+
+  <div class="discovery-grid" id="discoveryGrid"></div>
+
+  <!-- ===================== Section 1 ===================== -->
+  <div class="section-title"><div class="num">1</div><h2>세부 품목별 추천 제품 & 트렌드</h2></div>
+  <div class="section-sub">세부품목 안에서 검색 트렌드가 높은 브랜드 순으로 정렬했습니다. 미리보기 단계에서 선택한 제품만 유튜브 댓글 기반 장단점 분석이 포함돼 있습니다.</div>
+
+  <div class="item-tabs" id="itemTabs"></div>
+  <div id="itemPanels"></div>
+
+  <footer class="dashboard-footer">
+    데이터 출처: 네이버 데이터랩 쇼핑인사이트(카테고리 스코핑 검색 트렌드), 네이버쇼핑 검색(실 판매 상품·최저가), 유튜브 데이터 API(리뷰 영상·댓글), Claude(트렌드 사유·리뷰 요약 분석). 리뷰 요약은 상품평이 아닌 <b>유튜브 댓글 표본</b>을 분석한 결과입니다.
+  </footer>
+</div>
+
+<script>
+/* =========================================================
+   파이프라인이 생성한 실데이터 (main.py → build_dashboard.py)
+========================================================= */
+const MONTHS = __MONTHS_JSON__;
+const DISCOVERY = __DISCOVERY_JSON__;
+const ITEMS = __ITEMS_JSON__;
+
+/* =========================================================
+   렌더링 로직
+========================================================= */
+const COLORS = ['#2563eb', '#0ea5a3', '#d97706', '#7c3aed'];
+
+// ---- Section 0 카드 렌더 ----
+const discoveryGrid = document.getElementById('discoveryGrid');
+DISCOVERY.forEach(d => {
+  const card = document.createElement('div');
+  card.className = 'discovery-card';
+  card.dataset.itemId = d.id;
+  card.innerHTML = `
+    <h3>${d.title}</h3>
+    <div class="growth">${d.growth}</div>
+    <div class="growth-label">${d.growthLabel}</div>
+    <div class="why">${d.why}</div>
+    <div class="source-tags">
+      ${d.sources.map(s => `<span class="source-tag ${s.type === 'yt' ? 'yt' : ''}">${s.label}</span>`).join('')}
+    </div>
+  `;
+  card.addEventListener('click', () => selectItem(d.id));
+  discoveryGrid.appendChild(card);
+});
+
+// ---- Section 1 탭 & 패널 렌더 ----
+const itemTabs = document.getElementById('itemTabs');
+const itemPanels = document.getElementById('itemPanels');
+const overviewChartInstances = {};
+const productChartInstances = {};
+
+ITEMS.forEach((item, idx) => {
+  // 탭 버튼
+  const tab = document.createElement('div');
+  tab.className = 'item-tab' + (idx === 0 ? ' active' : '');
+  tab.textContent = item.name;
+  tab.dataset.itemId = item.id;
+  tab.addEventListener('click', () => selectItem(item.id));
+  itemTabs.appendChild(tab);
+
+  // 패널
+  const panel = document.createElement('div');
+  panel.className = 'item-panel' + (idx === 0 ? ' active' : '');
+  panel.dataset.itemId = item.id;
+
+  panel.innerHTML = `
+    <div class="item-overview">
+      <div class="chart-mini"><canvas id="overview-${item.id}"></canvas></div>
+      <div class="meta">
+        <h3>${item.name} · 검색 추이</h3>
+        <p>${item.overviewDesc}</p>
+        <div class="kw-cloud">${item.keywords.map(k => `<span class="kw-chip">#${k}</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="product-grid">
+      ${item.products.map((p, pi) => `
+        <div class="product-card ${p.isHot ? 'hot' : ''}">
+          <div class="badge-row">
+            <span class="rank-badge ${pi === 1 ? 'r2' : pi === 2 ? 'r3' : ''}">추천 ${pi + 1}순위</span>
+            ${p.isHot ? '<span class="hot-badge">🔥 급상승</span>' : ''}
+          </div>
+          <div class="product-head">
+            ${p.image ? `<img class="product-img" src="${p.image}" alt="${p.name}" loading="lazy">` : ''}
+            <h4>${p.url ? `<a href="${p.url}" target="_blank" rel="noopener">${p.name}</a>` : p.name}</h4>
+          </div>
+          <div class="price-row">
+            ${p.price ? `<span class="price">${p.price}</span>` : ''}
+            <span class="trend-pct">브랜드 검색 트렌드 ${p.trendPct}</span>
+          </div>
+          <div class="pc-canvas-wrap"><canvas id="prod-${item.id}-${pi}"></canvas></div>
+          ${p.analyzed ? `
+          <div class="pros-cons">
+            <div class="pc-col pros"><b>👍 장점</b><ul>${p.pros.map(x => `<li>${x}</li>`).join('') || '<li>분석된 댓글 없음</li>'}</ul></div>
+            <div class="pc-col cons"><b>👎 단점</b><ul>${p.cons.map(x => `<li>${x}</li>`).join('') || '<li>분석된 댓글 없음</li>'}</ul></div>
+          </div>
+          <div class="product-kw">${p.keywords.map(k => `<span>#${k}</span>`).join('')}</div>
+          <div class="review-source">${p.source}</div>
+          ` : '<div class="not-analyzed">리뷰 분석을 선택하지 않은 브랜드입니다.</div>'}
+        </div>
+      `).join('')}
+    </div>
+  `;
+  itemPanels.appendChild(panel);
+});
+
+function selectItem(itemId) {
+  document.querySelectorAll('.item-tab').forEach(t => t.classList.toggle('active', t.dataset.itemId === itemId));
+  document.querySelectorAll('.discovery-card').forEach(c => c.classList.toggle('active', c.dataset.itemId === itemId));
+  document.querySelectorAll('.item-panel').forEach(p => {
+    const isActive = p.dataset.itemId === itemId;
+    p.classList.toggle('active', isActive);
+  });
+  renderChartsFor(itemId);
+  document.getElementById('itemTabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderChartsFor(itemId) {
+  const item = ITEMS.find(i => i.id === itemId);
+  if (!item) return;
+
+  // overview chart
+  if (!overviewChartInstances[itemId]) {
+    const ctx = document.getElementById(`overview-${itemId}`).getContext('2d');
+    overviewChartInstances[itemId] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: MONTHS,
+        datasets: [{
+          label: '검색 트렌드 지수',
+          data: item.overviewTrend,
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37,99,235,0.12)',
+          fill: true,
+          tension: 0.35,
+          pointRadius: 3,
+          pointHoverRadius: 6,
+          borderWidth: 2.5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } }
+      }
+    });
+  }
+
+  // product charts
+  item.products.forEach((p, pi) => {
+    const key = `${itemId}-${pi}`;
+    if (productChartInstances[key]) return;
+    const ctx = document.getElementById(`prod-${itemId}-${pi}`).getContext('2d');
+    productChartInstances[key] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: MONTHS,
+        datasets: [{
+          label: '검색 트렌드',
+          data: p.trend,
+          borderColor: COLORS[pi % COLORS.length],
+          backgroundColor: COLORS[pi % COLORS.length] + '20',
+          fill: true,
+          tension: 0.35,
+          pointRadius: 2,
+          pointHoverRadius: 5,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (c) => `트렌드 지수: ${c.parsed.y}` } }
+        },
+        scales: {
+          y: { display: false },
+          x: { ticks: { font: { size: 9 } }, grid: { display: false } }
+        }
+      }
+    });
+  });
+}
+
+// 초기 렌더 (첫 품목)
+if (ITEMS.length > 0) {
+  renderChartsFor(ITEMS[0].id);
+}
+</script>
+</body>
+</html>

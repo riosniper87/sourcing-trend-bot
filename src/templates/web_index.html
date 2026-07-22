@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>소싱 트렌드 리포트 생성</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;background:#f4f5f7;margin:0;padding:40px 20px;}
+  .card{max-width:480px;margin:0 auto;background:#fff;border-radius:14px;padding:28px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  h1{font-size:18px;margin:0 0 8px;}
+  p{color:#6b7280;font-size:13px;margin:0 0 20px;line-height:1.6;}
+  input[type=text]{width:100%;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;box-sizing:border-box;}
+  button{margin-top:16px;width:100%;padding:11px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;}
+  button:hover{background:#1d4ed8;}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>🛁 소싱 트렌드 리포트 생성</h1>
+    <p>대품목명을 입력하면 세부품목 후보를 네이버쇼핑 카테고리 분류 기반으로 자동 찾아드립니다. 다음 화면에서 검토하고 직접 추가할 수 있어요.</p>
+    <form method="POST" action="/discover">
+      <input type="text" name="category" placeholder="예: 욕실가전" required>
+      <button type="submit">세부품목 후보 찾기</button>
+    </form>
+  </div>
+</body>
+</html>

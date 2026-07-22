@@ -1,0 +1,39 @@
+# 대품목별 세부품목 후보 (자동 생성 대신 MD가 수동으로 큐레이션한 후보 키워드)
+# 각 후보가 속한 네이버쇼핑 카테고리는 category_mapper.py가 최초 1회 자동 탐지해서
+# storage/category_code_cache.json에 캐싱한다 (수동 매핑 불필요).
+categories:
+  욕실가전:
+    candidate_subcategories:
+      - 비데
+      - 히터
+      - 제습기
+      - 타올워머
+      - 욕실환풍기
+
+# 하루에 처리할 세부품목 수 제한 (유튜브 search 쿼터 보호)
+max_subcategories_per_day: 5
+
+# 네이버 데이터랩 검색어트렌드 비교 기간 (일). 180 = 약 6개월, 대시보드 월별 차트와
+# 동일한 기간을 씀.
+trend_lookback_days: 180
+
+# 급상승률이 이 값보다 커야 "뜨는" 것으로 인정 (세부품목/제품 공통).
+# 0이면 정체·하락 후보는 세부품목/제품 리스트에서 제외됨.
+min_trend_score: 0
+
+# 세부품목당 네이버쇼핑에서 훑어볼 상품 개수 (브랜드 중복 제거 후 후보를 뽑는 풀 크기).
+# top_products_per_subcategory를 늘릴수록 이 값도 같이 키워야 서로 다른 브랜드
+# 후보를 충분히 확보할 수 있음.
+naver_shop:
+  candidate_pool_size: 60
+
+youtube:
+  videos_per_product: 5   # 실제 인기 제품 하나당 검색할 리뷰 영상 개수
+  months_back: 6
+  top_products_per_subcategory: 10   # 세부품목당 최종 추천 제품 개수
+
+comments:
+  max_per_video: 30
+
+report:
+  output_dir: reports

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>세부품목 후보 검토 — {{ category }}</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;background:#f4f5f7;margin:0;padding:40px 20px;}
+  .card{max-width:560px;margin:0 auto;background:#fff;border-radius:14px;padding:28px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  h1{font-size:18px;margin:0 0 8px;}
+  p{color:#6b7280;font-size:13px;margin:0 0 20px;line-height:1.6;}
+  .cand-list{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;max-height:360px;overflow-y:auto;}
+  label{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;cursor:pointer;}
+  label:hover{background:#f8fafc;}
+  input[type=checkbox]{width:16px;height:16px;flex-shrink:0;}
+  input[type=text]{width:100%;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;box-sizing:border-box;margin-top:6px;}
+  .hint{font-size:12px;color:#9ca3af;margin-top:6px;}
+  .warn{font-size:12px;color:#b45309;margin-top:10px;}
+  .empty{font-size:13px;color:#9ca3af;padding:10px 0;}
+  button{margin-top:20px;width:100%;padding:11px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;}
+  button:hover{background:#1d4ed8;}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>'{{ category }}' 세부품목 후보</h1>
+    <p>네이버쇼핑 카테고리 분류 기반으로 자동 발굴한 후보입니다 (완벽하지 않을 수 있어요). 원하지 않는 항목은 체크 해제하고, 목록에 없는 품목은 아래에 직접 추가하세요.</p>
+    <form method="POST" action="/preview">
+      <input type="hidden" name="category" value="{{ category }}">
+      <div class="cand-list">
+        {% for c in candidates %}
+        <label>
+          <input type="checkbox" name="selected" value="{{ c }}" checked>
+          {{ c }}
+        </label>
+        {% else %}
+        <div class="empty">자동 발굴된 후보가 없습니다. 아래에 직접 추가해주세요.</div>
+        {% endfor %}
+      </div>
+      <input type="text" name="custom" placeholder="직접 추가 (쉼표로 구분, 예: 욕실화장대, 샤워필터)">
+      <div class="hint">체크된 항목 + 직접 추가한 항목을 합쳐서 브랜드 트렌드를 미리 계산합니다.</div>
+      <div class="warn">⚠ 세부품목 개수만큼 API 호출이 늘어납니다. 잠시 기다려주세요.</div>
+      <button type="submit">브랜드 트렌드 미리보기</button>
+    </form>
+  </div>
+</body>
+</html>
